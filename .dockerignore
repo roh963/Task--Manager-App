@@ -1,0 +1,50 @@
+# Git
+.git/
+.gitignore
+.dockerignore
+
+# Environment files — NEVER include secrets
+.env
+.env.*
+backend/.env
+backend/.env.*
+
+# Python cache
+__pycache__/
+*.py[cod]
+*.pyo
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+
+# Virtual environments
+venv/
+.venv/
+backend/venv/
+
+# Logs
+*.log
+*.pid
+backend/uvicorn.*.log
+
+# Frontend deps/builds (not needed in image)
+node_modules/
+dist/
+build/
+.vite/
+
+# OS and editor
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+
+# Local databases
+*.sqlite
+*.sqlite3
+*.db
+
+# Old Dockerfile location
+backend/Dockerfile
