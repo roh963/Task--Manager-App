@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Team Task Manager — Login</title>
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body class="auth-page">
+
+  <div class="auth-card">
+    <div class="auth-logo">
+      <svg width="40" height="40" viewBox="0 0 40 40" fill="none">
+        <rect width="40" height="40" rx="10" fill="#6366f1"/>
+        <path d="M10 20h20M20 10v20" stroke="#fff" stroke-width="3" stroke-linecap="round"/>
+      </svg>
+      <span>TaskFlow</span>
+    </div>
+
+    <!-- Tab Switcher -->
+    <div class="auth-tabs">
+      <button class="tab-btn active" id="tab-login" onclick="switchTab('login')">Login</button>
+      <button class="tab-btn"        id="tab-signup" onclick="switchTab('signup')">Sign Up</button>
+    </div>
+
+    <!-- ── LOGIN FORM ── -->
+    <form id="login-form" class="auth-form" onsubmit="handleLogin(event)">
+      <div class="form-group">
+        <label for="login-email">Email</label>
+        <input type="email" id="login-email" placeholder="you@example.com" required autocomplete="email" />
+        <span class="field-error" id="login-email-err"></span>
+      </div>
+
+      <div class="form-group">
+        <label for="login-password">Password</label>
+        <div class="input-wrap">
+          <input type="password" id="login-password" placeholder="••••••••" required autocomplete="current-password" />
+          <button type="button" class="toggle-pw" onclick="togglePassword('login-password', this)">👁</button>
+        </div>
+        <span class="field-error" id="login-pw-err"></span>
+      </div>
+
+      <div class="form-error" id="login-error"></div>
+
+      <button type="submit" class="btn-primary" id="login-btn">
+        <span class="btn-text">Login</span>
+        <span class="btn-spinner hidden"></span>
+      </button>
+    </form>
+
+    <!-- ── SIGNUP FORM ── -->
+    <form id="signup-form" class="auth-form hidden" onsubmit="handleSignup(event)">
+      <div class="form-group">
+        <label for="signup-name">Full Name</label>
+        <input type="text" id="signup-name" placeholder="Jane Doe" required minlength="2" maxlength="100" />
+        <span class="field-error" id="signup-name-err"></span>
+      </div>
+
+      <div class="form-group">
+        <label for="signup-email">Email</label>
+        <input type="email" id="signup-email" placeholder="you@example.com" required autocomplete="email" />
+        <span class="field-error" id="signup-email-err"></span>
+      </div>
+
+      <div class="form-group">
+        <label for="signup-password">Password</label>
+        <div class="input-wrap">
+          <input type="password" id="signup-password" placeholder="Min 8 chars, 1 uppercase, 1 number"
+                 required minlength="8" oninput="checkPasswordStrength(this.value)" />
+          <button type="button" class="toggle-pw" onclick="togglePassword('signup-password', this)">👁</button>
+        </div>
+        <div class="pw-strength" id="pw-strength">
+          <div class="pw-bar" id="pw-bar"></div>
+        </div>
+        <span class="pw-hint" id="pw-hint"></span>
+        <span class="field-error" id="signup-pw-err"></span>
+      </div>
+
+      <div class="form-group">
+        <label for="signup-role">Role</label>
+        <select id="signup-role">
+          <option value="member">Member</option>
+          <option value="admin">Admin</option>
+        </select>
+      </div>
+      <!-- <input type="hidden" id="signup-role" value="member" /> -->
+
+      <div class="form-error" id="signup-error"></div>
+      <div class="form-success" id="signup-success"></div>
+
+      <button type="submit" class="btn-primary" id="signup-btn">
+        <span class="btn-text">Create Account</span>
+        <span class="btn-spinner hidden"></span>
+      </button>
+    </form>
+  </div>
+
+  <script src="js/api.js"></script>
+  <script src="js/auth.js"></script>
+</body>
+</html>

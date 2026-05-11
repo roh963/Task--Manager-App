@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Projects — TaskFlow</title>
+  <link rel="stylesheet" href="css/style.css"/>
+</head>
+<body>
+
+<!-- ── Navbar ── -->
+<nav class="navbar">
+  <a class="nav-brand" href="/dashboard.html">
+    <svg width="28" height="28" viewBox="0 0 40 40" fill="none">
+      <rect width="40" height="40" rx="10" fill="#6366f1"/>
+      <path d="M10 20h20M20 10v20" stroke="#fff" stroke-width="3" stroke-linecap="round"/>
+    </svg>
+    TaskFlow
+  </a>
+  <div class="nav-links">
+    <a href="/dashboard.html">Dashboard</a>
+    <a href="/projects.html" class="active">Projects</a>
+    <a href="/tasks.html">My Tasks</a>
+  </div>
+  <div class="nav-user">
+    <div class="nav-avatar" id="nav-avatar">?</div>
+    <span id="nav-name" style="font-weight:600; font-size:.875rem"></span>
+    <button class="btn-secondary" onclick="handleLogout()" style="padding:.35rem .8rem; font-size:.8rem">Logout</button>
+  </div>
+</nav>
+
+<!-- ── Page ── -->
+<div class="page-container">
+  <div class="page-header">
+    <div>
+      <h1 class="page-title">Projects</h1>
+      <p class="page-subtitle" id="projects-subtitle">Loading…</p>
+    </div>
+    <button class="btn-primary" style="width:auto; padding:.6rem 1.4rem" onclick="openCreateModal()">
+      + New Project
+    </button>
+  </div>
+
+  <!-- Project Grid -->
+  <div id="projects-grid" class="card-grid">
+    <div class="empty-state">
+      <div class="empty-icon">⏳</div>
+      <h3>Loading projects…</h3>
+    </div>
+  </div>
+</div>
+
+<!-- ── Create / Edit Project Modal ── -->
+<div class="modal-overlay" id="project-modal">
+  <div class="modal">
+    <div class="modal-header">
+      <h2 class="modal-title" id="project-modal-title">New Project</h2>
+      <button class="modal-close" onclick="closeProjectModal()">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="form-group">
+        <label>Project Name *</label>
+        <input type="text" id="pm-name" placeholder="e.g. Website Redesign" maxlength="200"/>
+        <span class="field-error" id="pm-name-err"></span>
+      </div>
+      <div class="form-group">
+        <label>Description</label>
+        <textarea id="pm-desc" rows="3" maxlength="1000"
+          style="resize:vertical; padding:.65rem .9rem; border:1.5px solid var(--border);
+                 border-radius:6px; font-size:.95rem; width:100%; font-family:inherit"
+          placeholder="What is this project about?"></textarea>
+      </div>
+      <div class="form-group" id="pm-status-group" style="display:none">
+        <label>Status</label>
+        <select id="pm-status">
+          <option value="active">Active</option>
+          <option value="completed">Completed</option>
+          <option value="archived">Archived</option>
+        </select>
+      </div>
+      <div class="form-error" id="pm-error"></div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn-secondary" onclick="closeProjectModal()">Cancel</button>
+      <button class="btn-primary" id="pm-submit-btn" style="width:auto;padding:.6rem 1.4rem"
+              onclick="submitProjectForm()">
+        <span class="btn-text">Create</span>
+        <span class="btn-spinner hidden"></span>
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- ── Members Modal ── -->
+<div class="modal-overlay" id="members-modal">
+  <div class="modal" style="max-width:580px">
+    <div class="modal-header">
+      <h2 class="modal-title" id="members-modal-title">Team Members</h2>
+      <button class="modal-close" onclick="closeMembersModal()">✕</button>
+    </div>
+    <div class="modal-body">
+      <!-- Add member -->
+      <div style="background:var(--bg); border-radius:8px; padding:1rem; display:flex; gap:.75rem; flex-wrap:wrap; align-items:flex-end">
+        <div class="form-group" style="flex:1; min-width:180px; margin:0">
+          <label>Add by Email</label>
+          <input type="email" id="add-member-email" placeholder="colleague@example.com"/>
+        </div>
+        <div class="form-group" style="width:130px; margin:0">
+          <label>Role</label>
+          <select id="add-member-role">
+            <option value="member">Member</option>
+            <option value="admin">Admin</option>
+          </select>
+        </div>
+        <button class="btn-primary" id="add-member-btn"
+                style="width:auto; padding:.6rem 1.1rem; margin-bottom:0"
+                onclick="addMember()">
+          <span class="btn-text">Add</span>
+          <span class="btn-spinner hidden"></span>
+        </button>
+      </div>
+      <div class="form-error" id="add-member-error" style="margin-top:.5rem"></div>
+
+      <!-- Members list -->
+      <div class="table-wrap" style="margin-top:1rem">
+        <table>
+          <thead>
+            <tr>
+              <th>Name</th>
+              <th>Email</th>
+              <th>Role</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody id="members-tbody">
+            <tr><td colspan="4" style="text-align:center;padding:1.5rem;color:var(--text-muted)">Loading…</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn-secondary" onclick="closeMembersModal()">Close</button>
+    </div>
+  </div>
+</div>
+
+<!-- ── Delete Confirm Modal ── -->
+<div class="modal-overlay" id="delete-modal">
+  <div class="modal" style="max-width:400px">
+    <div class="modal-header">
+      <h2 class="modal-title">Delete Project</h2>
+      <button class="modal-close" onclick="closeDeleteModal()">✕</button>
+    </div>
+    <div class="modal-body">
+      <p>Are you sure you want to delete <strong id="delete-project-name"></strong>?
+         This will permanently remove all tasks and members.</p>
+    </div>
+    <div class="modal-footer">
+      <button class="btn-secondary" onclick="closeDeleteModal()">Cancel</button>
+      <button class="btn-danger" id="confirm-delete-btn" onclick="confirmDeleteProject()">
+        Delete Project
+      </button>
+    </div>
+  </div>
+</div>
+
+<script src="js/api.js"></script>
+<script src="js/projects.js"></script>
+</body>
+</html>

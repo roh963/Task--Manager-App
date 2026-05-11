@@ -1,0 +1,41 @@
+# Environment files
+.env
+.env.*
+!.env.example
+
+# Python
+__pycache__/
+*.py[cod]
+*.pyo
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+
+# Virtual environments
+venv/
+.venv/
+backend/venv/
+
+# Logs and runtime files
+*.log
+*.pid
+uvicorn.*.log
+
+# Frontend dependencies and builds
+node_modules/
+dist/
+build/
+.vite/
+
+# OS and editor files
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+
+# Local databases and generated data
+*.sqlite
+*.sqlite3
+*.db

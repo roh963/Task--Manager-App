@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Tasks — TaskFlow</title>
+  <link rel="stylesheet" href="css/style.css"/>
+</head>
+<body>
+
+<!-- ── Navbar ── -->
+<nav class="navbar">
+  <a class="nav-brand" href="/dashboard.html">
+    <svg width="28" height="28" viewBox="0 0 40 40" fill="none">
+      <rect width="40" height="40" rx="10" fill="#6366f1"/>
+      <path d="M10 20h20M20 10v20" stroke="#fff" stroke-width="3" stroke-linecap="round"/>
+    </svg>
+    TaskFlow
+  </a>
+  <div class="nav-links">
+    <a href="/dashboard.html">Dashboard</a>
+    <a href="/projects.html">Projects</a>
+    <a href="/tasks.html" class="active">My Tasks</a>
+  </div>
+  <div class="nav-user">
+    <div class="nav-avatar" id="nav-avatar">?</div>
+    <span id="nav-name" style="font-weight:600;font-size:.875rem"></span>
+    <button class="btn-secondary" onclick="handleLogout()"
+            style="padding:.35rem .8rem;font-size:.8rem">Logout</button>
+  </div>
+</nav>
+
+<!-- ── Page ── -->
+<div class="page-container">
+  <div class="page-header">
+    <div>
+      <h1 class="page-title" id="page-title">Tasks</h1>
+      <p class="page-subtitle" id="page-subtitle">Loading…</p>
+    </div>
+    <button class="btn-primary" style="width:auto;padding:.6rem 1.4rem"
+            onclick="openCreateTaskModal()" id="new-task-btn">
+      + New Task
+    </button>
+  </div>
+
+  <!-- Filters -->
+  <div style="display:flex;gap:.75rem;flex-wrap:wrap;margin-bottom:1.5rem">
+    <select id="filter-status" onchange="applyFilters()"
+            style="padding:.5rem .9rem;border:1.5px solid var(--border);border-radius:6px;
+                   font-size:.875rem;background:var(--card);color:var(--text)">
+      <option value="">All Statuses</option>
+      <option value="todo">To Do</option>
+      <option value="in_progress">In Progress</option>
+      <option value="review">Review</option>
+      <option value="done">Done</option>
+    </select>
+
+    <select id="filter-priority" onchange="applyFilters()"
+            style="padding:.5rem .9rem;border:1.5px solid var(--border);border-radius:6px;
+                   font-size:.875rem;background:var(--card);color:var(--text)">
+      <option value="">All Priorities</option>
+      <option value="urgent">Urgent</option>
+      <option value="high">High</option>
+      <option value="medium">Medium</option>
+      <option value="low">Low</option>
+    </select>
+
+    <button class="btn-secondary" onclick="clearFilters()">Clear Filters</button>
+  </div>
+
+  <!-- Task board (Kanban columns) -->
+  <div id="kanban-board" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:1rem">
+    <div class="empty-state" style="grid-column:1/-1">
+      <div class="empty-icon">⏳</div>
+      <h3>Loading tasks…</h3>
+    </div>
+  </div>
+</div>
+
+<!-- ── Create / Edit Task Modal ── -->
+<div class="modal-overlay" id="task-modal">
+  <div class="modal" style="max-width:540px">
+    <div class="modal-header">
+      <h2 class="modal-title" id="task-modal-title">New Task</h2>
+      <button class="modal-close" onclick="closeTaskModal()">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="form-group">
+        <label>Title *</label>
+        <input type="text" id="tm-title" placeholder="What needs to be done?" maxlength="300"/>
+        <span class="field-error" id="tm-title-err"></span>
+      </div>
+
+      <div class="form-group">
+        <label>Description</label>
+        <textarea id="tm-desc" rows="3" maxlength="2000"
+          style="resize:vertical;padding:.65rem .9rem;border:1.5px solid var(--border);
+                 border-radius:6px;font-size:.95rem;width:100%;font-family:inherit"
+          placeholder="Add more details…"></textarea>
+      </div>
+
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:1rem">
+        <div class="form-group">
+          <label>Status</label>
+          <select id="tm-status">
+            <option value="todo">To Do</option>
+            <option value="in_progress">In Progress</option>
+            <option value="review">Review</option>
+            <option value="done">Done</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Priority</label>
+          <select id="tm-priority">
+            <option value="low">Low</option>
+            <option value="medium" selected>Medium</option>
+            <option value="high">High</option>
+            <option value="urgent">Urgent</option>
+          </select>
+        </div>
+      </div>
+
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:1rem">
+        <div class="form-group">
+          <label>Assignee</label>
+          <select id="tm-assignee">
+            <option value="">Unassigned</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Due Date</label>
+          <input type="date" id="tm-due"/>
+        </div>
+      </div>
+
+      <div class="form-error" id="tm-error"></div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn-secondary" onclick="closeTaskModal()">Cancel</button>
+      <button class="btn-primary" id="tm-submit-btn" style="width:auto;padding:.6rem 1.4rem"
+              onclick="submitTaskForm()">
+        <span class="btn-text">Create Task</span>
+        <span class="btn-spinner hidden"></span>
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- ── Task Detail Modal (view + quick edit status) ── -->
+<div class="modal-overlay" id="task-detail-modal">
+  <div class="modal" style="max-width:540px">
+    <div class="modal-header">
+      <h2 class="modal-title" id="td-title">Task Detail</h2>
+      <button class="modal-close" onclick="closeDetailModal()">✕</button>
+    </div>
+    <div class="modal-body" id="td-body">Loading…</div>
+    <div class="modal-footer" id="td-footer"></div>
+  </div>
+</div>
+
+<script src="js/api.js"></script>
+<script src="js/tasks.js"></script>
+</body>
+</html>
